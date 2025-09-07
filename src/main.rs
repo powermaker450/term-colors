@@ -15,28 +15,32 @@ fn get_color() -> Color {
 fn main() -> io::Result<()> {
     let mut rng = rand::rng();
     let mut stdout = io::stdout();
-    let (cols, rows) = terminal::size()?;
     execute!(stdout, terminal::Clear(terminal::ClearType::All))?;
 
     loop {
-        let x = rng.random_range(0..cols);
+        for _ in 0..100 {
+            let (cols, rows) = terminal::size()?;
+            let x = rng.random_range(0..cols);
 
-        for y in 0..rows {
-            let s: String = rand::rng()
-                .sample_iter(&Alphanumeric)
-                .take(7)
-                .map(char::from)
-                .collect();
+            for y in 0..rows {
+                let s: String = rand::rng()
+                    .sample_iter(&Alphanumeric)
+                    .take(7)
+                    .map(char::from)
+                    .collect();
 
-            queue!(
-                stdout,
-                cursor::MoveTo(x, y),
-                style::SetBackgroundColor(Color::Black),
-                style::SetForegroundColor(get_color()),
-                Print(s)
-            )?;
+                queue!(
+                    stdout,
+                    cursor::MoveTo(x, y),
+                    style::SetBackgroundColor(Color::Black),
+                    style::SetForegroundColor(get_color()),
+                    Print(s)
+                )?;
 
-            thread::sleep(time::Duration::from_millis(2));
+                thread::sleep(time::Duration::from_millis(2));
+            }
         }
+
+        execute!(stdout, terminal::Clear(terminal::ClearType::All))?;
     }
 }
